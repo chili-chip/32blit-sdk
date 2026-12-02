@@ -5,6 +5,8 @@ include(32blit-pico/sdk_import.cmake)
 
 project(32blit)
 
+enable_testing()
+
 if(MSVC)
     add_compile_options("/W4" "/wd4244" "/wd4324" "/wd4458" "/wd4100")
 else()
@@ -31,7 +33,6 @@ add_subdirectory(vgc-os)
 
 # host tests, on desktop builds only
 if(NOT 32BLIT_HW AND NOT 32BLIT_PICO AND NOT EMSCRIPTEN AND NOT CMAKE_CROSSCOMPILING)
-    enable_testing()
     add_subdirectory(tests)
 endif()
 
