@@ -297,16 +297,16 @@ static void update_info(uint32_t pressed) {
       start_game(info_game);
     else if(info_action == DeleteGame) {
       show_confirm("Delete game?", game.title + " will be removed.", [] {
-        auto title = get_games()[info_game].title;
-        bool had_saves = has_save_data(title);
+        auto deleted = get_games()[info_game];
+        bool had_saves = has_save_data(deleted);
 
         delete_game(info_game);
         after_delete();
 
         // B keeps them, like backing out of any other question
         if(had_saves) {
-          show_confirm("Delete save data too?", "Progress in " + title + " will be lost.", [title] {
-            if(!delete_save_data(title))
+          show_confirm("Delete save data too?", "Progress in " + deleted.title + " will be lost.", [deleted] {
+            if(!delete_save_data(deleted))
               show_message("Couldn't delete", "Some of the save data is still there.");
           }, "Delete", "Keep");
         }
