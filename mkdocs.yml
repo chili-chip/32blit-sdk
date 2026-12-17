@@ -150,6 +150,7 @@ nav:
       - ChromeOS: setup/chromeos.md
       - Visual Studio Code: setup/vscode.md
       - Web (Emscripten): setup/emscripten.md
+      - Android: setup/android.md
       - Video capture: setup/video-capture.md
   - More:
       - Other hardware:

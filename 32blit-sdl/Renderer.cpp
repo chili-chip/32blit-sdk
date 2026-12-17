@@ -8,6 +8,7 @@
 
 #include "Renderer.hpp"
 #include "System.hpp"
+#include "TouchControls.hpp"
 
 Renderer::Renderer(SDL_Window *window, int width, int height) : sys_width(width), sys_height(height) {
 	//SDL_SetHint(SDL_HINT_RENDER_DRIVER, "openGL");
@@ -40,6 +41,14 @@ Renderer::~Renderer() {
 
 void Renderer::set_mode(Mode new_mode) {
 	mode = new_mode;
+
+  if(touch) {
+    // the touch layout places the game itself, in window pixels
+    SDL_RenderSetLogicalSize(renderer, 0, 0);
+    SDL_RenderSetIntegerScale(renderer, SDL_FALSE);
+    SDL_RenderSetScale(renderer, 1.0f, 1.0f);
+    return;
+  }
 
   int w = is_lores ? sys_width / 2 : sys_width;
   int h = is_lores ? sys_height / 2 : sys_height;
@@ -76,14 +85,36 @@ void Renderer::update(System *sys) {
 	sys->update_texture(current);
 }
 
-void Renderer::_render(SDL_Texture *target, SDL_Rect *destination) {
+void Renderer::_render(SDL_Texture *target, SDL_Rect *destination, SDL_Rect *source) {
 	SDL_SetRenderTarget(renderer, target);
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 	SDL_RenderClear(renderer);
-	SDL_RenderCopy(renderer, current, nullptr, destination);
+	SDL_RenderCopy(renderer, current, source, destination);
+}
+
+void Renderer::set_touch_controls(TouchControls *controls) {
+  touch = controls;
+  set_mode(mode);
 }
 
 void Renderer::present() {
+  if(touch) {
+    int out_w, out_h;
+    SDL_GetRendererOutputSize(renderer, &out_w, &out_h);
+
+    int game_w = is_lores ? sys_width / 2 : sys_width;
+    int game_h = is_lores ? sys_height / 2 : sys_height;
+    touch->resize(out_w, out_h, game_w, game_h);
+
+    auto &s = touch->screen();
+    SDL_Rect src{0, 0, game_w, game_h};
+    SDL_Rect dest{s.x, s.y, s.w, s.h};
+    _render(nullptr, &dest, &src);
+    touch->draw(renderer);
+    SDL_RenderPresent(renderer);
+    return;
+  }
+
   SDL_Rect dest;
   dest.x = 0;
   dest.y = 0;

@@ -1,0 +1,57 @@
+name: Android
+
+# Builds game-template as a debug APK, to check that the Android app
+# (android/) and the SDL target still build. Only runs when they change.
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'android/**'
+      - '32blit/**'
+      - '32blit-sdl/**'
+      - '32blit-config.cmake'
+      - '.github/workflows/android.yml'
+  pull_request:
+    paths:
+      - 'android/**'
+      - '32blit/**'
+      - '32blit-sdl/**'
+      - '32blit-config.cmake'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: 32blit-sdk
+
+      - name: Checkout game-template
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: chili-chip/game-template
+          path: game-template
+
+      - name: Install the 32blit tools
+        run: pip3 install --user --break-system-packages 32blit "bitstring<5"
+
+      # One ABI keeps the job short. Games build all three by default.
+      - name: Build
+        working-directory: 32blit-sdk/android
+        run: ./gradlew assembleDebug --no-daemon -Pgame=../../game-template -Pabis=arm64-v8a
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: game-template-apk
+          path: 32blit-sdk/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
