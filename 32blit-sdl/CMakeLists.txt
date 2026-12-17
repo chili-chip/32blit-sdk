@@ -8,6 +8,8 @@ add_library(BlitHalSDL STATIC
 	Renderer.cpp
 	Audio.cpp
 	System.cpp
+	TouchControls.cpp
+	TouchLayout.cpp
 )
 
 function (find_sdl_lib lib_name header_name)
@@ -24,6 +26,13 @@ function (find_sdl_lib lib_name header_name)
 			set(${VAR_PREFIX}_DLL ${LIB_DLL} PARENT_SCOPE)
 		endif()
 
+		return()
+	endif()
+
+	# built from source next to the game (the Android app does this)
+	if(TARGET ${lib_name}::${lib_name}-static)
+		set(${VAR_PREFIX}_LIBRARY ${lib_name}::${lib_name}-static PARENT_SCOPE)
+		set(${VAR_PREFIX}_INCLUDE_DIR "" PARENT_SCOPE)
 		return()
 	endif()
 
@@ -149,7 +158,9 @@ function(blit_executable NAME)
 	blit_executable_args(${ARGN})
 
 	if(ANDROID)
+		# the Android app (android/) loads it as libmain.so
 		add_library(${NAME} SHARED ${SOURCES})
+		set_property(GLOBAL APPEND PROPERTY BLIT_ANDROID_TARGETS ${NAME})
 	else()
 		add_executable(${NAME} MACOSX_BUNDLE ${SOURCES})
 	endif()
