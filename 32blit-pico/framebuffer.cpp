@@ -2,7 +2,7 @@
 
 #if !defined(BUILD_LOADER) && !defined(BLIT_BOARD_PIMORONI_PICOVISION)
 
-#include <stdlib.h>
+#include <malloc.h>
 
 using namespace blit;
 
@@ -43,7 +43,7 @@ bool set_screen_mode_framebuffer(ScreenMode mode, SurfaceTemplate &surf) {
       return false;
 
     // unlike malloc, this returns null when it is out of memory (the Pico SDK's malloc stops the game)
-    heap = static_cast<uint8_t *>(aligned_alloc(8, size));
+    heap = static_cast<uint8_t *>(memalign(8, size));
     if(!heap)
       return false;
   }

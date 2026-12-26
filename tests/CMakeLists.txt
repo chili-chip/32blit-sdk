@@ -13,8 +13,8 @@ add_executable(screen_mode_test screen_mode_test.cpp)
 target_link_libraries(screen_mode_test PRIVATE BlitEngine)
 add_test(NAME screen_mode COMMAND screen_mode_test)
 
-# The console's framebuffer choice. Windows has no aligned_alloc.
-if(NOT WIN32)
+# The console's framebuffer choice. Windows and macOS have no memalign.
+if(NOT WIN32 AND NOT APPLE)
     add_executable(framebuffer_test framebuffer_test.cpp ${CMAKE_CURRENT_LIST_DIR}/../32blit-pico/framebuffer.cpp)
     target_include_directories(framebuffer_test PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../32blit-pico)
     target_compile_definitions(framebuffer_test PRIVATE DISPLAY_WIDTH=128 DISPLAY_HEIGHT=128 DOUBLE_BUFFERED_HIRES=1)
