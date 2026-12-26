@@ -4,6 +4,7 @@
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
+#include "Web.hpp"
 #endif
 
 #include "SDL.h"
@@ -149,11 +150,11 @@ void em_loop() {
 		handle_event(event);
 	}
 
-	// 1. Poll virtual (touch) keys from JS. (We keep the bitfield in Module._vk_bits.)
-	EM_ASM({
+	// 1. Poll virtual (touch) keys from JS.
+	uint32_t vk_bits = EM_ASM_INT({
+	  var bits = 0;
 	  if(Module.VirtualKeys){
 	    var vk = Module.VirtualKeys;
-	    var bits = 0;
 	    if(vk['a']) bits |= 1;      // left
 	    if(vk['d']) bits |= 2;      // right
 	    if(vk['w']) bits |= 4;      // up
@@ -164,11 +165,9 @@ void em_loop() {
 	    if(vk['v']) bits |= 128;    // Y
 	    if(vk['2']) bits |= 256;    // Menu
 	    if(vk['1']) bits |= 512;    // Home
-	    Module._vk_bits = bits;
 	  }
+	  return bits;
 	});
-
-	uint32_t vk_bits = (uint32_t)emscripten_run_script_int("Module._vk_bits || 0");
 
 	// 2. Poll physical keyboard state directly (so we don't rely on earlier SDL_KEYDOWN ordering)
 	const Uint8 *keystate = SDL_GetKeyboardState(nullptr);
@@ -198,6 +197,9 @@ void em_loop() {
 	blit_system->set_button(blit::Button::Y,          (combined & blit::Button::Y));
 	blit_system->set_button(blit::Button::MENU,       (combined & blit::Button::MENU));
 	blit_system->set_button(blit::Button::HOME,       (combined & blit::Button::HOME));
+
+	if(!web_update_home(combined & blit::Button::HOME, SDL_GetTicks()))
+		return; // the game quit
 
 	blit_multiplayer->update();
 	blit_system->loop();

@@ -13,6 +13,13 @@
 
 #include "engine/api_private.hpp"
 
+#ifdef __EMSCRIPTEN__
+#include "Web.hpp"
+#define WEB(fn) fn
+#else
+#define WEB(fn) nullptr
+#endif
+
 extern Input *blit_input;
 
 // blit audio channels
@@ -179,7 +186,7 @@ static const blit::APIConst blit_api_const {
 
   ::now,
   ::blit_random,
-  nullptr, // exit
+  WEB(web_exit),
   ::blit_debug,
 
   ::open_file,
@@ -203,7 +210,7 @@ static const blit::APIConst blit_api_const {
   blit_decode_jpeg_buffer,
   blit_decode_jpeg_file,
 
-  nullptr, // launch
+  WEB(web_launch),
   nullptr, // erase_game
   nullptr, // get_type_handler_metadata
 
@@ -228,10 +235,18 @@ static const blit::APIConst blit_api_const {
   nullptr, // cdc_read
 
   nullptr, // list_installed_games
-  nullptr, // can_launch
+  WEB(web_can_launch),
 
   nullptr, // get_screen_data
   nullptr, // set_framebuffer
+
+  WEB(web_get_battery_level),
+  nullptr, // get_battery_voltage
+  nullptr, // is_usb_connected
+  WEB(web_get_system_settings),
+  WEB(web_set_system_settings),
+
+  WEB(web_get_system_info),
 };
 
 static blit::APIData blit_api_data;
@@ -358,6 +373,12 @@ bool System::loop() {
   SDL_UnlockMutex(m_input);
 
   bool rendered = false;
+
+#ifdef __EMSCRIPTEN__
+  // the system menu runs instead of the game while it's open
+  if(web_system_menu_loop(::now()))
+    return true;
+#endif
 
   // only render at 50Hz (main loop runs at 100Hz)
   // however, the emscripten loop (usually) runs at the display refresh rate
