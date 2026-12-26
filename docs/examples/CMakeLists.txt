@@ -16,6 +16,7 @@ find_package(32BLIT CONFIG REQUIRED PATHS ${CMAKE_CURRENT_LIST_DIR}/../..)
 
 add_subdirectory(hello-world)
 add_subdirectory(shapes)
+add_subdirectory(resolutions)
 add_subdirectory(input)
 add_subdirectory(sprites)
 add_subdirectory(text)

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 656 530" font-family="sans-serif" font-size="12" role="img" aria-label="Eight of the screen sizes drawn over each other, from 64x64 to 640x480">
+<rect x="-8" y="-8" width="656" height="530" fill="#1a1c2c"/>
+<rect width="640" height="480" fill="#3b5dc9" fill-opacity=".10" stroke="#73a7ff" stroke-width="1.5"/>
+<text x="635" y="474" text-anchor="end" fill="#73a7ff">640×480</text>
+<rect width="640" height="360" fill="#3b5dc9" fill-opacity=".10" stroke="#73a7ff" stroke-width="1.5"/>
+<text x="635" y="354" text-anchor="end" fill="#73a7ff">640×360</text>
+<rect width="480" height="270" fill="#3b5dc9" fill-opacity=".10" stroke="#73a7ff" stroke-width="1.5"/>
+<text x="475" y="264" text-anchor="end" fill="#73a7ff">480×270</text>
+<rect width="320" height="240" fill="#ef7d57" fill-opacity=".10" stroke="#ef7d57" stroke-width="1.5"/>
+<text x="315" y="234" text-anchor="end" fill="#ef7d57">320×240</text>
+<rect width="240" height="136" fill="#ef7d57" fill-opacity=".10" stroke="#ef7d57" stroke-width="1.5"/>
+<text x="235" y="130" text-anchor="end" fill="#ef7d57">240×136</text>
+<rect width="160" height="120" fill="#ef7d57" fill-opacity=".10" stroke="#ef7d57" stroke-width="1.5"/>
+<text x="155" y="114" text-anchor="end" fill="#ef7d57">160×120</text>
+<rect width="128" height="128" fill="#ef7d57" fill-opacity=".10" stroke="#ef7d57" stroke-width="1.5"/>
+<text x="123" y="122" text-anchor="end" fill="#ef7d57">128×128</text>
+<rect width="64" height="64" fill="#ef7d57" fill-opacity=".10" stroke="#ef7d57" stroke-width="1.5"/>
+<text x="59" y="58" text-anchor="end" fill="#ef7d57">64×64</text>
+<rect x="0" y="497" width="12" height="12" fill="#ef7d57"/><text x="18" y="508" fill="#f4f4f4">fits the console's 2.0" screen</text>
+<rect x="260" y="497" width="12" height="12" fill="#73a7ff"/><text x="278" y="508" fill="#f4f4f4">desktop, web and Android only</text></svg>

@@ -9,11 +9,7 @@ extern blit::ScreenMode cur_screen_mode;
 
 extern bool fb_double_buffer;
 
-#if defined(BUILD_LOADER) || defined(BLIT_BOARD_PIMORONI_PICOVISION)
 extern uint16_t *screen_fb;
-#else
-extern uint16_t screen_fb[];
-#endif
 
 int get_display_page_size();
 void init_display();

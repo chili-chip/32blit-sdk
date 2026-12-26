@@ -1,6 +1,7 @@
 #include "display.hpp"
 
 #include "config.h"
+#include "framebuffer.hpp"
 
 using namespace blit;
 
@@ -13,8 +14,8 @@ uint16_t *screen_fb = nullptr;
 static uint32_t max_fb_size = 0;
 static Size max_fb_bounds(DISPLAY_WIDTH, DISPLAY_HEIGHT);
 #else
-uint16_t screen_fb[FRAMEBUFFER_SIZE];
-static const uint32_t max_fb_size = FRAMEBUFFER_SIZE * sizeof(uint16_t);
+uint16_t *screen_fb = default_framebuffer;
+static uint32_t max_fb_size = FRAMEBUFFER_SIZE * sizeof(uint16_t);
 #endif
 
 static const Size lores_screen_size(DISPLAY_WIDTH / 2, DISPLAY_HEIGHT / 2);
@@ -107,11 +108,13 @@ void set_screen_palette(const Pen *colours, int num_cols) {
 }
 
 void set_framebuffer(uint8_t *data, uint32_t max_size, Size max_bounds) {
-#if defined(BUILD_LOADER) && !defined(BLIT_BOARD_PIMORONI_PICOVISION)
+#ifndef BLIT_BOARD_PIMORONI_PICOVISION
   screen_fb = (uint16_t *)data;
   screen.data = data;
   max_fb_size = max_size;
+#ifdef BUILD_LOADER
   max_fb_bounds = max_bounds;
+#endif
 #endif
 }
 

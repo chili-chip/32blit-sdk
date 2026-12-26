@@ -43,6 +43,20 @@ Explained in: [the tutorial](../tutorials/game-loop.md)
     --8<-- "hello-world/hello-world.cpp"
     ```
 
+## Resolutions { #resolutions }
+
+![Resolutions](../assets/screenshots/resolutions.png){ .screenshot align=right }
+
+Every screen size a game can pick. Left and right change it.
+
+Explained in: [Screen resolutions](../guides/resolutions.md)
+
+??? example "resolutions.cpp"
+
+    ```cpp
+    --8<-- "resolutions/resolutions.cpp"
+    ```
+
 ## Shapes { #shapes }
 
 ![Shapes](../assets/screenshots/shapes.png){ .screenshot align=right }

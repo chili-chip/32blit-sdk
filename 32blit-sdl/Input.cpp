@@ -92,8 +92,8 @@ Input::~Input() {
 
 bool Input::handle_mouse(int button, bool state, int x, int y) {
 
-  int half_w = target->mode() ? target->width / 2 : target->width / 4;
-  int half_h = target->mode() ? target->height / 2 : target->height / 4;
+  auto half = target->frame_size() / 2;
+  int half_w = half.w, half_h = half.h;
 
 	if (button == SDL_BUTTON_LEFT) {
 		if (state) {

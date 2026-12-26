@@ -19,6 +19,7 @@
 #include "config.h"
 #include "display.hpp"
 #include "file.hpp"
+#include "framebuffer.hpp"
 #include "input.hpp"
 #include "installer.hpp"
 #include "led.hpp"
@@ -482,6 +483,9 @@ int main() {
 #ifdef BUILD_LOADER
   create_type_handler_list();
 #else
+#ifndef BLIT_BOARD_PIMORONI_PICOVISION
+  blit::set_screen_mode_hook = set_screen_mode_framebuffer;
+#endif
   blit::set_screen_mode(ScreenMode::lores);
 #endif
 

@@ -54,6 +54,8 @@ The VGC Zero's display is 128×128 pixels. Pick how much of it to use with `set_
 | `ScreenMode::lores` | 64×64 | every pixel is shown as 2×2; the default |
 | `ScreenMode::hires` | 128×128 | the whole screen at full detail |
 
+You can also pick a bigger or smaller screen, such as `set_screen_mode(Resolution::r160x120)`. See [Screen resolutions](../guides/resolutions.md).
+
 There is also `ScreenMode::hires_palette`, an 8-bit paletted mode, but the VGC Zero's display doesn't support it; stick to `lores` and `hires`.
 
 Coordinates start at the top-left corner, `(0, 0)`, with `x` to the right and `y` down. In `hires` the bottom-right pixel is `(127, 127)`. Use `screen.bounds.w` and `screen.bounds.h` rather than hard-coding the size if your game might run in more than one mode.

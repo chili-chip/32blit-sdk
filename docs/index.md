@@ -108,7 +108,8 @@ The engine and API are the same as upstream 32blit, so 32blit games and examples
 * **ChiliChip OS:** a loader that keeps any number of `.blit` games in flash, a home screen with cover art, a HOME system menu with volume, brightness and battery, screen sleep, and a factory image that sets up a console in one copy.
 * **Install by USB drive:** the console appears as a `CHILICHIP` drive; copy a `.blit` on, eject, and it installs.
 * **System API:** games can read the battery, USB state, the player's settings and storage details ([System](api/system.md)), and save when the player quits ([`on_quit`](api/saves.md#saving-when-the-player-quits)).
-* **Desktop builds sized to the console:** the SDL build is 128×128, so what you see on your computer is what the console shows.
+* **30 retro screen resolutions:** pick the size of PICO-8, TIC-80 and other fantasy consoles, up to 640×480 on a PC or phone ([Screen resolutions](guides/resolutions.md)).
+* **Desktop builds sized to the console:** the SDL build starts at 128×128, so what you see on your computer is what the console shows.
 
 ## Getting help
 

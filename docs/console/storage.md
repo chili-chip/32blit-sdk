@@ -71,7 +71,7 @@ The RP2350 has 520 KB of RAM. The loader keeps the first 64 KB; the running game
 | 0–64 KB | loader data, its heap, and the 32 KB core 0 stack that games run on |
 | 64–512 KB | the running game: its code that must run from RAM, data, heap, and the framebuffer |
 
-So a game has **448 KB** for everything, including its framebuffer: 32 KB in `hires` mode, 8 KB in `lores`. Your stack is 32 KB, the same as a standalone build.
+So a game has **448 KB** for everything, including its framebuffer: 64 KB, which holds two `hires` frames. A [bigger screen size](../guides/resolutions.md#memory-and-speed-on-the-console) takes up to 160 KB more. Your stack is 32 KB, the same as a standalone build.
 
 A `.blit` built against an SDK from before the loader's RAM grew to 64 KB expects games to start at 32 KB, and must be rebuilt.
 

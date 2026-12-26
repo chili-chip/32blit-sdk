@@ -18,8 +18,8 @@ extern Input *blit_input;
 // blit audio channels
 static blit::AudioChannel channels[CHANNEL_COUNT];
 
-int System::width = System::max_width;
-int System::height = System::max_height;
+int System::width = 128;
+int System::height = 128;
 
 // blit framebuffer memory
 static uint8_t framebuffer[System::max_width * System::max_height * 3];
@@ -31,8 +31,8 @@ void blit_debug(const char *message) {
 }
 
 // blit screenmode callback
-blit::ScreenMode _mode = blit::ScreenMode::lores;
-static blit::ScreenMode requested_mode = blit::ScreenMode::lores;
+static blit::Size cur_size{128, 128};
+static blit::Size requested_size{128, 128};
 static blit::PixelFormat cur_format = blit::PixelFormat::RGB;
 static blit::PixelFormat requested_format = blit::PixelFormat::RGB;
 
@@ -48,10 +48,8 @@ static bool set_screen_mode_format(blit::ScreenMode new_mode, blit::SurfaceTempl
   if(new_surf_template.format == (blit::PixelFormat)-1)
     new_surf_template.format = blit::PixelFormat::RGB;
 
-  blit::Size default_bounds(System::width, System::height);
-
   if(new_surf_template.bounds.empty())
-    new_surf_template.bounds = default_bounds;
+    new_surf_template.bounds = blit::Size(System::width, System::height);
 
   switch(new_mode) {
     case blit::ScreenMode::lores:
@@ -62,7 +60,7 @@ static bool set_screen_mode_format(blit::ScreenMode new_mode, blit::SurfaceTempl
       break;
   }
 
-  if(new_surf_template.bounds != default_bounds && new_surf_template.bounds != default_bounds / 2)
+  if(new_surf_template.bounds.empty() || new_surf_template.bounds.w > System::max_width || new_surf_template.bounds.h > System::max_height)
     return false;
 
   switch(new_surf_template.format) {
@@ -77,7 +75,7 @@ static bool set_screen_mode_format(blit::ScreenMode new_mode, blit::SurfaceTempl
       return false;
   }
 
-  requested_mode = new_mode;
+  requested_size = new_surf_template.bounds;
   requested_format = new_surf_template.format;
 
   return true;
@@ -371,10 +369,8 @@ bool System::loop() {
     blit::render(time_now);
     last_render_time = time_now;
 
-    if(_mode != requested_mode || cur_format != requested_format) {
-      _mode = requested_mode;
-      cur_format = requested_format;
-    }
+    cur_size = requested_size;
+    cur_format = requested_format;
 
     rendered = true;
   }
@@ -387,8 +383,8 @@ bool System::loop() {
   return rendered;
 }
 
-Uint32 System::mode() {
-	return _mode;
+blit::Size System::frame_size() {
+	return cur_size;
 }
 
 Uint32 System::format() {
@@ -396,13 +392,11 @@ Uint32 System::format() {
 }
 
 void System::update_texture(SDL_Texture *texture) {
-  bool is_lores = _mode == blit::ScreenMode::lores;
-
-  SDL_Rect dest_rect{0, 0, is_lores ? width / 2 : width, is_lores ? height / 2 : height};
+  SDL_Rect dest_rect{0, 0, cur_size.w, cur_size.h};
   auto stride = dest_rect.w * blit::pixel_format_stride[int(cur_format)];
 
   if(cur_format == blit::PixelFormat::P) {
-    uint8_t col_fb[max_width * max_height * 3];
+    static uint8_t col_fb[max_width * max_height * 3];
 
     auto in = framebuffer, out = col_fb;
     auto size = dest_rect.w * dest_rect.h;

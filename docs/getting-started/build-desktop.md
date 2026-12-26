@@ -2,7 +2,7 @@
 
 The desktop build uses SDL2 to open a window, read the keyboard or a gamepad, and play sound. It's the fastest way to work: rebuilds take seconds, and you can use your normal debugger.
 
-The window shows the console's 128×128 screen at 2× scale. Resize it and the picture scales to fit.
+The window shows the console's 128×128 screen at 2× scale. Resize it and the picture scales to fit. If your game picks another [screen resolution](../guides/resolutions.md), the window takes its shape.
 
 ## Build
 

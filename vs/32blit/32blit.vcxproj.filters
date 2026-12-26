@@ -39,6 +39,9 @@
     <ClInclude Include="..\..\32blit\engine\engine.hpp">
       <Filter>engine</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\32blit\engine\resolution.hpp">
+      <Filter>engine</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\32blit\engine\input.hpp">
       <Filter>engine</Filter>
     </ClInclude>

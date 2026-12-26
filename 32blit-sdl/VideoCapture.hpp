@@ -13,5 +13,6 @@ class VideoCapture {
 
 	private:
 		const char *name;
+		int width = 0, height = 0;
 		Uint8 *buffer = NULL;
 };

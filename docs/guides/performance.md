@@ -47,7 +47,8 @@ For ongoing measurements, the [Profiler](../api/profiler.md) keeps running avera
 
 ## Memory tips
 
-* **Use `lores` if your game suits it.** The 64×64 framebuffer is 8 KB instead of 32 KB.
+* **Use `lores` if your game suits it.** A 64×64 frame has a quarter of the pixels to draw.
+* **Bigger screens cost memory.** 160×120 takes 75 KB more and 320×240 takes 150 KB more. See [Screen resolutions](resolutions.md#memory-and-speed-on-the-console).
 * **Mind your spritesheets.** `Surface::load()` copies an image into RAM at one byte per pixel: a 128×128 sheet is 16 KB. `Surface::load_read_only()` uses an unpacked image straight from flash instead.
 * **Keep big constant data `const`.** Tables, level data and text marked `const` stay in flash; non-const arrays are copied to RAM at start-up.
 * **Watch the stack.** Large local arrays live on the 32 KB stack. Make big buffers global or allocate them.

@@ -1,9 +1,10 @@
-// ST7789 320 x 240 SPI panel (EastRising ER-TFT020-3) showing 128 x 128 games.
+// ST7789 320 x 240 SPI panel (EastRising ER-TFT020-3).
 //
-// Games keep the DISPLAY_WIDTH x DISPLAY_HEIGHT (128 x 128) framebuffer. Each
-// frame is scaled up with nearest neighbour to fill the panel height and is
+// Games start with a DISPLAY_WIDTH x DISPLAY_HEIGHT (128 x 128) framebuffer and
+// can ask for any size up to the panel's (blit::Resolution). Each frame is
+// scaled up with nearest neighbour to the largest size that fits and is
 // centred: 128 x 128 (and 64 x 64 lores) becomes 240 x 240 with 40 px black
-// bars at the sides. One line buffer is filled from the DMA interrupt, and
+// bars at the sides, 160 x 120 fills the panel. One line buffer is filled from the DMA interrupt, and
 // only when the source row changes.
 //
 // Select it with -DBLIT_DISPLAY_DRIVER=dbi_st7789_scaled.
@@ -312,6 +313,9 @@ void update_display(uint32_t time) {
     screen.data = (uint8_t *)screen_fb + buf_index * get_display_page_size();
     frame_buffer = (uint16_t *)screen.data;
   }
+  // a single framebuffer (320 x 240): don't draw over the frame being sent
+  while(!fb_double_buffer && dma_is_busy());
+
   render(time);
   start_frame();
   last_render = time;
@@ -328,12 +332,11 @@ bool display_render_needed() {
 bool display_mode_supported(blit::ScreenMode new_mode, const blit::SurfaceTemplate &new_surf_template) {
   if(new_surf_template.format != blit::PixelFormat::RGB565)
     return false;
-  return new_surf_template.bounds.w <= DISPLAY_WIDTH && new_surf_template.bounds.h <= DISPLAY_HEIGHT;
+  return new_surf_template.bounds.w <= PANEL_WIDTH && new_surf_template.bounds.h <= PANEL_HEIGHT;
 }
 
 void display_mode_changed(blit::ScreenMode new_mode, blit::SurfaceTemplate &new_surf_template) {
-  if(new_mode == ScreenMode::hires)
-    frame_buffer = screen_fb;
+  frame_buffer = screen_fb;
 }
 
 void set_display_power(bool on) {

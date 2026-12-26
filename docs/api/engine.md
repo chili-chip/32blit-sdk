@@ -45,6 +45,7 @@ enum ScreenMode { lores, hires, hires_palette };
 
 void set_screen_mode(ScreenMode new_mode, Size bounds = {0, 0});
 bool set_screen_mode(ScreenMode new_mode, PixelFormat format, Size bounds = {0, 0});
+bool set_screen_mode(Resolution resolution, PixelFormat format = (PixelFormat)-1);
 void set_screen_palette(const Pen *colours, int num_cols);
 ```
 
@@ -58,10 +59,16 @@ void set_screen_palette(const Pen *colours, int num_cols);
 | `hires_palette` | not supported | 128×128 paletted |
 
 `bounds`
-:   Asks for a smaller screen than the mode's full size, for example `Size(128, 96)`. On the console, any size up to the mode's maximum is accepted. Leave it as `{0, 0}` for the full size.
+:   Asks for another screen size, for example `Size(128, 96)`. `lores` halves it. The console accepts any size up to its screen, 128×128 on the OLED and 320×240 on the 2.0" screen. Desktop, web and Android accept up to 640×480. A size bigger than 128×128 takes [extra memory](../guides/resolutions.md#memory-and-speed-on-the-console) on the console. Leave it as `{0, 0}` for the full size.
 
 `set_screen_mode(mode, format, bounds)`
 :   The same with a specific [`PixelFormat`](surface.md#pixelformat). Returns `false`, leaving the screen unchanged, if the display can't do it. The VGC Zero accepts only `PixelFormat::RGB565`.
+
+`set_screen_mode(resolution, format)`
+:   Picks one of the sizes in `engine/resolution.hpp`, for example `Resolution::r160x120`. If the device can't show it, switches to `hires` and returns `false`. See [Screen resolutions](../guides/resolutions.md) for the full list.
+
+`resolution_size(resolution)`
+:   The `Size` of a `Resolution`.
 
 `set_screen_palette(colours, num_cols)`
 :   Sets the palette for `hires_palette`. Has no effect on the VGC Zero.
