@@ -56,9 +56,18 @@ function (find_sdl_lib lib_name header_name)
 endfunction()
 
 if(EMSCRIPTEN)
+	option(BLIT_WEB_MODULE "Build web games as ES modules for the web console page" OFF)
+
 	target_compile_options(BlitHalSDL
 		PRIVATE -sUSE_SDL=2 -sUSE_SDL_IMAGE=2 -sUSE_SDL_NET=2
 	)
+
+	# the console in a web page: launching games and the system menu
+	target_sources(BlitHalSDL PRIVATE Web.cpp)
+	if(NOT TARGET LauncherShared)
+		add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../launcher-shared launcher-shared)
+	endif()
+	target_link_libraries(BlitHalSDL PUBLIC LauncherShared)
 
 	set(SDL2_LIBRARIES "-sUSE_SDL=2")
 	set(SDL2_IMAGE_LIBRARY "-sUSE_SDL_IMAGE=2")
@@ -189,16 +198,29 @@ function(blit_executable NAME)
 		)
 	endforeach()
 
-	if(EMSCRIPTEN)
+	if(EMSCRIPTEN AND BLIT_WEB_MODULE)
+		# an ES module for a page that runs the OS and games together (docs/guides/web-console.md)
+		set_target_properties(${NAME} PROPERTIES
+			SUFFIX ".mjs"
+			LINK_FLAGS "--oformat=mjs -sENVIRONMENT=web -sMODULARIZE -sEXPORT_ES6 -sEXPORT_NAME=createBlit -sSDL2_IMAGE_FORMATS=['jpg'] -s'EXPORTED_RUNTIME_METHODS=[\"FS\", \"IDBFS\", \"ENV\", \"HEAPU8\", \"HEAPU32\", \"addRunDependency\", \"removeRunDependency\"]' -sTOTAL_STACK=1MB"
+		)
+	elseif(EMSCRIPTEN)
 		set_target_properties(${NAME} PROPERTIES
 			SUFFIX ".html"
 			LINK_FLAGS "-sENVIRONMENT=web -sSDL2_IMAGE_FORMATS=['jpg'] --shell-file ${EMSCRIPTEN_SHELL} -s'EXPORTED_RUNTIME_METHODS=[\"addRunDependency\", \"removeRunDependency\"]' -sTOTAL_STACK=1MB"
 			LINK_DEPENDS ${EMSCRIPTEN_SHELL}
 		)
+	endif()
 
+	if(EMSCRIPTEN)
 		target_link_libraries(${NAME} "-lidbfs.js") # include the persistent IndexedDB-based filesystem
 
-		install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${NAME}.js ${CMAKE_CURRENT_BINARY_DIR}/${NAME}.wasm
+		if(BLIT_WEB_MODULE)
+			set(WEB_JS ${NAME}.mjs)
+		else()
+			set(WEB_JS ${NAME}.js)
+		endif()
+		install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${WEB_JS} ${CMAKE_CURRENT_BINARY_DIR}/${NAME}.wasm
 			DESTINATION bin
 		)
 	endif()

@@ -15,7 +15,9 @@ endif()
 
 find_package (32BLIT CONFIG REQUIRED PATHS .)
 
-add_subdirectory(launcher-shared)
+if(NOT TARGET LauncherShared) # web builds add it with the SDL host
+    add_subdirectory(launcher-shared)
+endif()
 
 add_subdirectory(utilities)
 

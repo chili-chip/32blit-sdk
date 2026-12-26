@@ -113,6 +113,7 @@ nav:
       - Performance and memory: guides/performance.md
       - Debugging: guides/debugging.md
       - Publishing a game: guides/publishing.md
+      - The console in a web page: guides/web-console.md
   - VGC Zero:
       - console/index.md
       - ChiliChip OS: console/chilichip-os.md
