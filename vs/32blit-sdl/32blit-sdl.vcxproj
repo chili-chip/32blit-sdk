@@ -207,6 +207,8 @@
     <ClInclude Include="..\..\32blit-sdl\Multiplayer.hpp" />
     <ClInclude Include="..\..\32blit-sdl\Renderer.hpp" />
     <ClInclude Include="..\..\32blit-sdl\System.hpp" />
+    <ClInclude Include="..\..\32blit-sdl\TouchControls.hpp" />
+    <ClInclude Include="..\..\32blit-sdl\TouchLayout.hpp" />
     <ClInclude Include="..\..\32blit-sdl\UserCode.hpp" />
   </ItemGroup>
   <ItemGroup>
@@ -219,6 +221,8 @@
     <ClCompile Include="..\..\32blit-sdl\Multiplayer.cpp" />
     <ClCompile Include="..\..\32blit-sdl\Renderer.cpp" />
     <ClCompile Include="..\..\32blit-sdl\System.cpp" />
+    <ClCompile Include="..\..\32blit-sdl\TouchControls.cpp" />
+    <ClCompile Include="..\..\32blit-sdl\TouchLayout.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

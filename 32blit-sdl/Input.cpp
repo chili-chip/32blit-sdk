@@ -34,6 +34,7 @@ std::map<int, int> Input::keys = {
 	{SDLK_3,       blit::Button::JOYSTICK},
 
   {SDLK_ESCAPE,  blit::Button::MENU},
+  {SDLK_AC_BACK, blit::Button::MENU}, // Android back
 };
 
 std::map<int, int> Input::buttons = {

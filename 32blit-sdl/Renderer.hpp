@@ -1,4 +1,5 @@
 class System;
+class TouchControls;
 
 class Renderer {
 	public:
@@ -13,8 +14,11 @@ class Renderer {
 		void set_mode(Mode mode);
 		void read_pixels(int width, int height, Uint32 format, Uint8 *buffer);
 
+		// Draw the game where the touch controls leave room, then the controls.
+		void set_touch_controls(TouchControls *controls);
+
 	private:
-		void _render(SDL_Texture *target, SDL_Rect *destination);
+		void _render(SDL_Texture *target, SDL_Rect *destination, SDL_Rect *source = nullptr);
 
 		int sys_width, sys_height;
 		int win_width, win_height;
@@ -26,4 +30,6 @@ class Renderer {
 		SDL_Texture *fb_texture = nullptr;
 		SDL_Texture *fb_565_texture = nullptr;
 		SDL_Texture *current = nullptr;
+
+		TouchControls *touch = nullptr;
 };

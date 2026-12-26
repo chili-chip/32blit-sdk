@@ -24,6 +24,12 @@
     <ClInclude Include="..\..\32blit-sdl\System.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\32blit-sdl\TouchControls.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\32blit-sdl\TouchLayout.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\32blit-sdl\UserCode.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -45,6 +51,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\32blit-sdl\System.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\32blit-sdl\TouchControls.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\32blit-sdl\TouchLayout.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\32blit-sdl\Audio.cpp">

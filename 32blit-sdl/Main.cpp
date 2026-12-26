@@ -14,6 +14,7 @@
 #include "System.hpp"
 #include "Renderer.hpp"
 #include "Audio.hpp"
+#include "TouchControls.hpp"
 #include "UserCode.hpp"
 #include "32blit.hpp" // for blit::Button enum used in virtual key polling
 
@@ -32,6 +33,7 @@ Input *blit_input;
 Multiplayer *blit_multiplayer;
 Renderer *blit_renderer;
 Audio *blit_audio;
+TouchControls *blit_touch = nullptr;
 
 const char *launch_path = nullptr;
 
@@ -41,6 +43,9 @@ unsigned int last_record_startstop = 0;
 #endif
 
 void handle_event(SDL_Event &event) {
+	if(blit_touch && blit_touch->handle_event(event))
+		return;
+
 	switch (event.type) {
 		case SDL_QUIT:
 			running = false;
@@ -54,11 +59,12 @@ void handle_event(SDL_Event &event) {
 
 		case SDL_MOUSEBUTTONUP:
 		case SDL_MOUSEBUTTONDOWN:
+			if(blit_touch) break; // the mouse is a finger then
 			blit_input->handle_mouse(event.button.button, event.type == SDL_MOUSEBUTTONDOWN, event.button.x, event.button.y);
 			break;
 
 		case SDL_MOUSEMOTION:
-			if (event.motion.state & SDL_BUTTON_LMASK) {
+			if (!blit_touch && event.motion.state & SDL_BUTTON_LMASK) {
 				blit_input->handle_mouse(SDL_BUTTON_LEFT, event.motion.state & SDL_MOUSEBUTTONDOWN, event.motion.x, event.motion.y);
 			}
 			break;
@@ -204,6 +210,13 @@ int main(int argc, char *argv[]) {
   int x = SDL_WINDOWPOS_UNDEFINED, y = SDL_WINDOWPOS_UNDEFINED;
   bool fullscreen = false;
 
+#ifdef __ANDROID__
+  bool touch_controls = true; // phones have no buttons
+  fullscreen = true;          // hide the status and navigation bars
+#else
+  bool touch_controls = false;
+#endif
+
   std::cout << metadata_title << " " << metadata_version << std::endl;
   std::cout << "Powered by 32Blit SDL2 runtime - github.com/32blit/32blit-sdk" << std::endl << std::endl;
 
@@ -235,6 +248,8 @@ int main(int argc, char *argv[]) {
       i++;
 		} else if(arg_str == "--fullscreen")
 			fullscreen = true;
+		else if(arg_str == "--touch")
+			touch_controls = true;
     else if(arg_str == "--credits") {
 			std::cout << "32Blit was made possible by:" << std::endl;
 			std::cout << std::endl;
@@ -270,12 +285,18 @@ int main(int argc, char *argv[]) {
 			std::cout << " --position x,y       -- Set window position." << std::endl;
       std::cout << " --size w,h           -- Set display size. (max 320x240)" << std::endl;
 			std::cout << " --launch_path <file> -- Emulates the file associations on the console." << std::endl;
+			std::cout << " --touch              -- Show the on-screen touch controls." << std::endl;
 			std::cout << " --credits            -- Print contributor credits and exit." << std::endl;
 			std::cout << " --info               -- Print metadata info and exit." << std::endl << std::endl;
 			SDL_DestroyWindow(window);
 			SDL_Quit();
 			return 0;
 		}
+	}
+
+	if(touch_controls) {
+		SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0"); // fingers are not a mouse
+		SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "1"); // but the mouse is a finger (desktop testing)
 	}
 
 	if (SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER|SDL_INIT_AUDIO) < 0) {
@@ -301,6 +322,11 @@ int main(int argc, char *argv[]) {
 	blit_multiplayer = new Multiplayer(mp_mode, mp_address);
 	blit_renderer = new Renderer(window, System::width, System::height);
 	blit_audio = new Audio();
+
+	if(touch_controls) {
+		blit_touch = new TouchControls(blit_system);
+		blit_renderer->set_touch_controls(blit_touch);
+	}
 
 #ifdef VIDEO_CAPTURE
 	blit_capture = new VideoCapture(argv[0]);
@@ -333,8 +359,15 @@ int main(int argc, char *argv[]) {
   delete blit_input;
 	delete blit_multiplayer;
 	delete blit_renderer;
+	delete blit_touch;
 
 	SDL_DestroyWindow(window);
 	SDL_Quit();
+
+#ifdef __ANDROID__
+	// Android may keep the process and call main again. Games keep state in
+	// globals, so start fresh instead.
+	exit(0);
+#endif
 	return 0;
 }

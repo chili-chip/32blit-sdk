@@ -1,0 +1,174 @@
+// Builds one 32blit game as an Android app.
+//
+//   ./gradlew assembleDebug -Pgame=/path/to/game
+//
+// Properties (all but `game` are optional):
+//   game         the game's source folder (has CMakeLists.txt)
+//   target       CMake target to build, if the folder has more than one game
+//   metadata     the game's metadata.yml (default: <game>/metadata.yml)
+//   appId        Android application id (default: eu.chilichip.<title>)
+//   versionCode  whole number that goes up with every store upload
+//   abis         comma-separated ABIs (default: arm64-v8a,armeabi-v7a,x86_64)
+//   cmakeArgs    extra CMake arguments, space-separated
+//
+// See docs/setup/Android.md.
+
+import javax.imageio.ImageIO
+import java.awt.image.BufferedImage
+import java.awt.Color
+
+plugins {
+    id 'com.android.application'
+}
+
+def gameProp = project.findProperty('game')
+if (!gameProp) {
+    throw new GradleException('Say which game to build: ./gradlew assembleDebug -Pgame=path/to/game')
+}
+// relative paths are from where gradlew was started
+def userFile(path) {
+    def f = new File(path.toString())
+    return (f.absolute ? f : new File(gradle.startParameter.currentDir, path.toString())).canonicalFile
+}
+def gameDir = userFile(gameProp)
+if (!new File(gameDir, 'CMakeLists.txt').exists()) {
+    throw new GradleException("No CMakeLists.txt in ${gameDir}")
+}
+
+def metaFile = project.findProperty('metadata') ? userFile(project.findProperty('metadata')) : new File(gameDir, 'metadata.yml')
+
+// Read the few keys we need from metadata.yml: title, version and icon.file.
+// (Flat "key: value" lines, plus "file:" under "icon:".)
+def readMetadata(File file) {
+    def meta = [:]
+    if (!file.exists()) return meta
+    def section = null
+    file.eachLine { line ->
+        def m = line =~ /^(\s*)([A-Za-z_]+):\s*(.*?)\s*$/
+        if (!m) return
+        def indented = !m[0][1].isEmpty()
+        def key = m[0][2]
+        def value = m[0][3].replaceAll(/^["']|["']$/, '')
+        if (!indented) {
+            section = key
+            meta[key] = value
+        } else {
+            meta["${section}.${key}".toString()] = value
+        }
+    }
+    return meta
+}
+
+def meta = readMetadata(metaFile)
+def title = meta.title ?: gameDir.name
+def versionText = (meta.version ?: '0.0.1').replaceFirst(/^v/, '')
+
+// 1.2.3 -> 10203, unless set by hand
+def parts = (versionText.split(/[.\-+]/) + ['0', '0', '0']).take(3).collect { it.isInteger() ? it.toInteger() : 0 }
+def autoVersionCode = Math.max(1, parts[0] * 10000 + parts[1] * 100 + parts[2])
+
+def defaultAppId = 'eu.chilichip.' + (title.toLowerCase().replaceAll(/[^a-z0-9]/, '') ?: 'game').replaceFirst(/^([0-9])/, 'g$1')
+def iconFile = meta['icon.file'] ? new File(metaFile.parentFile, meta['icon.file']) : null
+
+def abiList = (project.findProperty('abis') ?: 'arm64-v8a,armeabi-v7a,x86_64').toString().split(',').collect { it.trim() }
+
+android {
+    namespace 'org.libsdl.app'
+    compileSdk 36
+    ndkVersion '28.2.13676358'
+
+    defaultConfig {
+        applicationId project.findProperty('appId') ?: defaultAppId
+        minSdk 21
+        targetSdk 36
+        versionCode((project.findProperty('versionCode') ?: autoVersionCode).toString().toInteger())
+        versionName versionText
+
+        externalNativeBuild {
+            cmake {
+                arguments("-DGAME_DIR=${gameDir}", '-DCMAKE_BUILD_TYPE=Release',
+                          *(project.findProperty('cmakeArgs') ?: '').toString().tokenize(' '))
+                if (project.findProperty('target')) {
+                    arguments "-DBLIT_TARGET=${project.findProperty('target')}"
+                    targets project.findProperty('target').toString()
+                }
+            }
+        }
+        ndk {
+            abiFilters(*abiList)
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+// App name and launcher icon from the game's metadata.
+abstract class GameResources extends DefaultTask {
+    @Input abstract Property<String> getAppName()
+    @Optional @InputFile abstract RegularFileProperty getIcon()
+    @OutputDirectory abstract DirectoryProperty getOutputDir()
+
+    @TaskAction
+    void run() {
+        def out = outputDir.get().asFile
+        project.delete(out)
+
+        def values = new File(out, 'values')
+        values.mkdirs()
+        def name = appName.get().replace('&', '&amp;').replace('<', '&lt;').replace("'", "\\'")
+        new File(values, 'strings.xml').text =
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <string name=\"app_name\">${name}</string>\n</resources>\n"
+
+        // Pixel-art icon: scale by a whole number (no blur) onto a black tile.
+        final int size = 192
+        def icon = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
+        def g = icon.createGraphics()
+        g.color = Color.BLACK
+        g.fillRect(0, 0, size, size)
+        if (this.icon.present) {
+            def src = ImageIO.read(this.icon.get().asFile)
+            int scale = Math.max(1, (int) (size * 0.75 / Math.max(src.width, src.height)))
+            int w = src.width * scale, h = src.height * scale
+            int x0 = (size - w) / 2, y0 = (size - h) / 2
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    icon.setRGB(x0 + x, y0 + y, blend(icon.getRGB(x0 + x, y0 + y), src.getRGB((int) (x / scale), (int) (y / scale))))
+        }
+        g.dispose()
+        def mipmap = new File(out, 'mipmap-xxxhdpi')
+        mipmap.mkdirs()
+        ImageIO.write(icon, 'png', new File(mipmap, 'ic_launcher.png'))
+    }
+
+    // Draw a source pixel over the background, keeping only fully opaque or fully clear.
+    static int blend(int bg, int fg) {
+        return ((fg >>> 24) >= 128) ? (fg | 0xFF000000) : bg
+    }
+}
+
+def gameResources = tasks.register('gameResources', GameResources) {
+    appName = title
+    if (iconFile?.exists()) icon = iconFile
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.res.addGeneratedSourceDirectory(gameResources, { it.outputDir })
+    }
+}
