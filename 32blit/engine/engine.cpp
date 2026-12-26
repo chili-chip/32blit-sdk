@@ -14,6 +14,8 @@ namespace blit {
   void (*render)(uint32_t time)                     = nullptr;
   void (*on_quit)()                                 = nullptr;
 
+  bool (*set_screen_mode_hook)(ScreenMode new_mode, SurfaceTemplate &new_surf_template) = nullptr;
+
   void set_screen_mode(ScreenMode new_mode, Size bounds) {
     if(new_mode == ScreenMode::hires_palette)
       set_screen_mode(ScreenMode::hires, PixelFormat::P, bounds);
@@ -26,7 +28,8 @@ namespace blit {
     new_screen.format = format;
     new_screen.bounds = bounds;
 
-    if(!api.set_screen_mode_format(new_mode, new_screen))
+    auto set_mode = set_screen_mode_hook ? set_screen_mode_hook : api.set_screen_mode_format;
+    if(!set_mode(new_mode, new_screen))
       return false;
 
     screen = Surface(new_screen.data, new_screen.format, new_screen.bounds);
@@ -42,6 +45,20 @@ namespace blit {
       screen.pgf = new_screen.pen_get;
 
     return true;
+  }
+
+  bool set_screen_mode(Resolution resolution, PixelFormat format) {
+    Size size = resolution_size(resolution);
+
+    // lores halves the bounds, and small screens show it pixel doubled
+    bool ok = size.w <= 64 && size.h <= 64
+      ? set_screen_mode(ScreenMode::lores, format, size * 2)
+      : set_screen_mode(ScreenMode::hires, format, size);
+
+    if(!ok)
+      set_screen_mode(ScreenMode::hires);
+
+    return ok;
   }
 
   void set_screen_palette(const Pen *colours, int num_cols) {

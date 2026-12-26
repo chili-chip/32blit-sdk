@@ -108,6 +108,7 @@ nav:
       - 9. Make a complete game: tutorials/complete-game.md
   - Examples: examples/index.md
   - Guides:
+      - Screen resolutions: guides/resolutions.md
       - Asset pipeline: guides/assets.md
       - Metadata and the home screen: guides/metadata.md
       - Performance and memory: guides/performance.md

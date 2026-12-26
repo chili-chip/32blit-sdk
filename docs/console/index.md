@@ -44,6 +44,8 @@ The screen is 128×128 pixels. `set_screen_mode(ScreenMode::hires)` gives you al
 
 `hires_palette` isn't supported on the VGC Zero: the display driver only accepts RGB565, so `set_screen_mode(ScreenMode::hires_palette)` leaves the screen as it was. (It works in desktop builds, which can make the difference easy to miss.)
 
+The 2.0" screen can show sizes up to 320×240, such as `set_screen_mode(Resolution::r160x120)`. The OLED refuses them and stays at 128×128. See [Screen resolutions](../guides/resolutions.md).
+
 A full 128×128 frame takes about 13 ms to send to the panel at the 20 MHz SPI clock, so the screen can refresh well above 30 frames a second. The [display driver](display.md) page has the details.
 
 The OLED has no backlight: brightness is the panel's contrast setting, which the player controls from the system menu. The TFT version has no brightness control.

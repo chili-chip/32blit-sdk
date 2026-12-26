@@ -143,7 +143,7 @@ static std::string running_title() {
 static void menu_render(uint32_t time) {
   static ScrollingText title_text;
   const int w = screen.bounds.w, h = screen.bounds.h;
-  const bool small = h < 100; // lores
+  const bool small = h < 80; // lores, 128x64: no room for the title
 
   // dim the paused game once per page, it doesn't redraw underneath
   if(dim_pages > 0) {
@@ -158,8 +158,10 @@ static void menu_render(uint32_t time) {
   // the game's title and the battery on top, then the rows
   const int row_h = small ? 10 : 14;
   const int title_h = small ? 0 : 17;
-  const int x = small ? 1 : 8;
-  Rect panel(x, 0, w - x * 2 - (small ? 2 : 4), title_h + row_h * ItemCount + 3);
+  const int shadow = small ? 2 : 4;
+  // in the middle, and no wider than it needs to be on a big screen
+  Rect panel(0, 0, std::min(w - (small ? 4 : 20), 160), title_h + row_h * ItemCount + 3);
+  panel.x = (w - panel.w - shadow) / 2;
   panel.y = (h - panel.h - (small ? 0 : 4)) / 2;
 
   draw_panel(panel);

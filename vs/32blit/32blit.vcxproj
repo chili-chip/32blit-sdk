@@ -151,6 +151,7 @@
     <ClInclude Include="..\..\32blit\engine\api.hpp" />
     <ClInclude Include="..\..\32blit\engine\api_private.hpp" />
     <ClInclude Include="..\..\32blit\engine\engine.hpp" />
+    <ClInclude Include="..\..\32blit\engine\resolution.hpp" />
     <ClInclude Include="..\..\32blit\engine\file.hpp" />
     <ClInclude Include="..\..\32blit\engine\input.hpp" />
     <ClInclude Include="..\..\32blit\engine\particle.hpp" />

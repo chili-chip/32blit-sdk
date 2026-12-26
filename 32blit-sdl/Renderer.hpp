@@ -18,12 +18,15 @@ class Renderer {
 		void set_touch_controls(TouchControls *controls);
 
 	private:
-		void _render(SDL_Texture *target, SDL_Rect *destination, SDL_Rect *source = nullptr);
+		void _render(SDL_Texture *target, SDL_Rect *destination);
+		void create_textures();
+		void fit_window(int old_width, int old_height);
 
-		int sys_width, sys_height;
+		SDL_Window *window;
+
+		int sys_width, sys_height; // the game's screen
 		int win_width, win_height;
 
-    bool is_lores = false;
 		Mode mode = KeepPixels;
 		SDL_Renderer *renderer = nullptr;
 

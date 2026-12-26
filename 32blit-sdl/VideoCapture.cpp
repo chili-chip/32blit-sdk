@@ -10,6 +10,8 @@
 
 #include "VideoCaptureFfmpeg.hpp"
 
+extern System *blit_system;
+
 inline std::tm localtime_xp(std::time_t timer)
 {
 	// Don't ignore unsafe warnings - https://stackoverflow.com/questions/38034033/c-localtime-this-function-or-variable-may-be-unsafe
@@ -38,8 +40,12 @@ VideoCapture::~VideoCapture() {
 }
 
 void VideoCapture::start(const char *filename) {
-	buffer = (Uint8 *)malloc(System::width * System::height * SDL_BYTESPERPIXEL(SDL_PIXELFORMAT_RGB24));
-	ffmpeg_open_stream(filename, System::width, System::height, buffer);
+	// twice the size, so odd sizes (240x135) are even too
+	auto size = blit_system->frame_size() * 2;
+	width = size.w;
+	height = size.h;
+	buffer = (Uint8 *)malloc(width * height * SDL_BYTESPERPIXEL(SDL_PIXELFORMAT_RGB24));
+	ffmpeg_open_stream(filename, width, height, buffer);
 	std::cerr << "Started with filename " << filename << std::endl;
 }
 
@@ -53,7 +59,7 @@ void VideoCapture::start() {
 
 void VideoCapture::capture(Renderer *source) {
 	if (buffer) {
-		source->read_pixels(System::width, System::height, SDL_PIXELFORMAT_RGB24, buffer);
+		source->read_pixels(width, height, SDL_PIXELFORMAT_RGB24, buffer);
 		ffmpeg_capture();
 	} else {
 		std::cerr << "Not recording" << std::endl;

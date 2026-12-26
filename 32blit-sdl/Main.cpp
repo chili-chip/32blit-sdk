@@ -240,7 +240,7 @@ int main(int argc, char *argv[]) {
 		}	else if(arg_str == "--size" && i + 1 < argc) {
       int w, h;
 			if(SDL_sscanf(argv[i+1], "%d,%d", &w, &h) == 2) {
-        if(w * y < System::max_width * System::max_height) {
+        if(w > 0 && h > 0 && w <= System::max_width && h <= System::max_height) {
           System::width = w;
           System::height = h;
         }
@@ -283,7 +283,7 @@ int main(int argc, char *argv[]) {
 			std::cout << " --connect <addr>     -- Connect to a listening game instance." << std::endl;
 			std::cout << " --listen             -- Listen for incoming connections." << std::endl;
 			std::cout << " --position x,y       -- Set window position." << std::endl;
-      std::cout << " --size w,h           -- Set display size. (max 320x240)" << std::endl;
+      std::cout << " --size w,h           -- Set the default display size. (max " << System::max_width << "x" << System::max_height << ")" << std::endl;
 			std::cout << " --launch_path <file> -- Emulates the file associations on the console." << std::endl;
 			std::cout << " --touch              -- Show the on-screen touch controls." << std::endl;
 			std::cout << " --credits            -- Print contributor credits and exit." << std::endl;

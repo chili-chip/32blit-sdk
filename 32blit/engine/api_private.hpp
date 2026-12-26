@@ -202,4 +202,8 @@ namespace blit {
 
   extern const APIConst &api;
   extern APIData &api_data;
+
+  // Set where the framebuffer is on the game's side of the API, to give the mode a big enough one first.
+  // Called instead of api.set_screen_mode_format.
+  extern bool (*set_screen_mode_hook)(ScreenMode new_mode, SurfaceTemplate &new_surf_template);
 }

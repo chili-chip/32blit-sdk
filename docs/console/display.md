@@ -46,18 +46,21 @@ The bigger screen is an [EastRising ER-TFT020-3](https://www.buydisplay.com/2-in
 cmake ... -DPICO_BOARD=chilichip_vgc -DBLIT_DISPLAY_DRIVER=dbi_st7789_scaled
 ```
 
-Games still draw into a 128×128 framebuffer, so every game runs unchanged. The `dbi_st7789_scaled` driver scales each frame up and centres it:
+Games start with a 128×128 framebuffer, so every existing game runs unchanged. A game can also [ask for any size](../guides/resolutions.md) up to 320×240. The `dbi_st7789_scaled` driver scales each frame up and centres it:
 
 | Game mode | On the panel | Scale |
 | --------- | ------------ | ----- |
 | hires 128×128 | 240×240, 40 px black bars left and right | 1.875× |
 | lores 64×64 | 240×240 | 3.75× |
+| `Resolution::r160x120` | 320×240, no bars | 2× |
+| `Resolution::r240x136` | 320×181, black bars above and below | 1.333× |
+| `Resolution::r320x240` | 320×240, no bars | 1× |
 
-The scaling is nearest neighbour, so pixels stay sharp. At 1.875× most source pixels are 2 panel pixels wide and every eighth one is 1 pixel wide. The driver fills one 240-pixel line in the DMA interrupt, only when the source row changes, and sends it by DMA.
+The scaling is nearest neighbour, so pixels stay sharp. At 1.875× most source pixels are 2 panel pixels wide and every eighth one is 1 pixel wide. The driver fills one line in the DMA interrupt, only when the source row changes, and sends it by DMA.
 
 | Item | Setting |
 | ---- | ------- |
-| SPI clock | 62.5 MHz cap (`ST7789_MAX_CLOCK`), about 15 ms per frame |
+| SPI clock | 62.5 MHz cap (`ST7789_MAX_CLOCK`), about 15 ms for 240×240, 20 ms for the whole panel |
 | Rotation | `ST7789_ROTATION`, 90 (default) or 270, to suit how the panel is mounted |
 | Colour order | `ST7789_BGR` 1 if red and blue are swapped |
 | Tearing effect | the panel has no TE pin, so frames are sent every 20 ms |
@@ -73,4 +76,8 @@ g++ -std=c++17 -o /tmp/scale_map_test scale_map_test.cpp && /tmp/scale_map_test
 
 The 2.0" TFT is the only screen from the next board on (decided 2026-11-27). The OLED driver stays the `chilichip_vgc` default until that board ships, because every console built so far has the OLED. Then `dbi_st7789_scaled` becomes the default.
 
-Not done yet: letting new games ask for the full 320×240 ([#115](https://github.com/chili-chip/32blit-sdk/issues/115)).
+### Bigger framebuffers
+
+A game's normal framebuffer holds two 128×128 frames (64 KB). For a bigger size, `32blit-pico/framebuffer.cpp` makes one on the game's heap and hands it to the loader with `set_framebuffer()`. It holds two frames up to 160 KB, otherwise one. With one frame, the driver waits until it is sent before the game draws again. The code is part of the game, so the loader's API did not change.
+
+The choice of framebuffer has a host test, `tests/framebuffer_test.cpp`, that runs with `ctest` on desktop builds.

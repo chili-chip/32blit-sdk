@@ -130,6 +130,7 @@ Pass these with `-P<name>=<value>`.
 The layout follows the screen. Upright, the game is on top and the controls are below.
 On its side, the game is in the middle with the controls at the sides.
 The game is always scaled by a whole number, so pixels stay sharp.
+A wider [screen resolution](../guides/resolutions.md) such as 320×180 uses more of a phone's screen.
 
 To try the touch controls on the desktop, start any desktop build with `--touch`.
 The mouse then acts as one finger.

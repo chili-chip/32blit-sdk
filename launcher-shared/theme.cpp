@@ -126,7 +126,7 @@ void draw_row(const Rect &r, const ListRow &row, bool selected) {
 
   const int ty = r.y + (r.h - 8) / 2 - (selected ? 1 : 0);
   const int right = r.x + r.w - 6;
-  const int bar_w = r.w >= 120 ? 40 : 28;
+  const int bar_w = r.w >= 120 ? 40 : r.w >= 80 ? 28 : 8;
 
   if(selected) {
     screen.pen = theme::accent;

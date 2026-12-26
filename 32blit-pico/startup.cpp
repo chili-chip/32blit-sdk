@@ -1,12 +1,7 @@
 #include "engine/engine.hpp"
 #include "engine/api_private.hpp"
 
-#include "config.h"
-
-#ifndef BLIT_BOARD_PIMORONI_PICOVISION
-[[gnu::section(".uninitialized_data.framebuffer")]]
-static uint16_t screen_fb[FRAMEBUFFER_SIZE];
-#endif
+#include "framebuffer.hpp"
 
 extern void init();
 extern void update(uint32_t time);
@@ -64,7 +59,8 @@ extern "C" bool do_init() {
   };
 
 #ifndef BLIT_BOARD_PIMORONI_PICOVISION
-  blit::api.set_framebuffer((uint8_t *)screen_fb, sizeof(screen_fb), {DISPLAY_WIDTH, DISPLAY_HEIGHT});
+  init_framebuffer();
+  blit::set_screen_mode_hook = set_screen_mode_framebuffer;
 #endif
 
   blit::set_screen_mode(blit::ScreenMode::lores);

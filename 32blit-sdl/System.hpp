@@ -1,11 +1,14 @@
+#include "types/size.hpp"
+
 class System {
 	public:
 		static const Uint32 timer_event;
 		static const Uint32 loop_event;
 
-    static const int max_width = 128;
-    static const int max_height = 128;
+    static const int max_width = 640;
+    static const int max_height = 480;
 
+		// the size lores, hires and hires_palette are based on
 		static int width;
 		static int height;
 
@@ -20,7 +23,8 @@ class System {
 
 		bool loop();
 
-		Uint32 mode();
+		// size of the frame the game drew last
+		blit::Size frame_size();
     Uint32 format();
 
 		void update_texture(SDL_Texture *);
