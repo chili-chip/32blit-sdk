@@ -94,6 +94,11 @@ static void start_game(int index) {
 static constexpr int cover_y = status_bar_h + 1;
 static constexpr int cover_w = 128, cover_h = 96;
 
+// from one tile to the next. On a screen wider than a cover, the next ones show at the sides.
+static int tile_step() {
+  return screen.bounds.w > cover_w ? cover_w + 4 : cover_w;
+}
+
 static std::string upper(std::string text) {
   for(auto &c : text)
     c = toupper(c);
@@ -194,22 +199,31 @@ static void draw_tile(int index, int x) {
 }
 
 static void render_home() {
-  const int w = screen.bounds.w;
+  const int w = screen.bounds.w, h = screen.bounds.h;
+  const int cover_x = (w - cover_w) / 2;
 
   draw_background();
 
   int offset = slide_offset(slide_from, now() - slide_start);
-  for(int d : {-1, 1, 0}) {
+  for(int d = -2; d <= 2; d++) {
     int index = selected + d;
-    if(index < 0 || index >= num_tiles() || (d != 0 && offset == 0))
+    int x = cover_x + d * tile_step() + offset;
+    if(index < 0 || index >= num_tiles() || x >= w || x + cover_w <= 0)
       continue;
-    draw_tile(index, (w - cover_w) / 2 + d * cover_w + offset);
+    draw_tile(index, x);
+  }
+
+  // the tiles at the sides are dimmed
+  if(cover_x > 0) {
+    screen.pen = theme::dim;
+    screen.rectangle(Rect(0, cover_y, cover_x, cover_h));
+    screen.rectangle(Rect(cover_x + cover_w, cover_y, w - cover_x - cover_w, cover_h));
   }
 
   // covers slide under the bars
   screen.pen = theme::bg;
   screen.rectangle(Rect(0, 0, w, cover_y));
-  screen.rectangle(Rect(0, cover_y + cover_h, w, screen.bounds.h - cover_y - cover_h));
+  screen.rectangle(Rect(0, cover_y + cover_h, w, h - cover_y - cover_h));
 
   draw_status_bar("CHILICHIP");
 
@@ -221,16 +235,24 @@ static void render_home() {
   screen.pen = theme::accent;
   screen.rectangle(Rect(pos.pos, bar_y, pos.size, 2));
 
+  // two lines of text under the bar at 128x128, one at 160x120: the count moves
+  // to the status bar and the author is only on the info screen
+  const bool two_lines = h - bar_y >= 19;
+  const bool is_game = !is_settings_tile(selected) && !is_empty_tile(selected);
+
   std::string count = std::to_string(selected + 1) + "/" + std::to_string(num_tiles());
-  int count_w = text_width(count);
+  std::string right = two_lines ? count : is_game ? "Y INFO" : "";
+  int right_w = text_width(right);
   screen.pen = theme::muted;
-  screen.text(count, minimal_font, Point(w - margin - count_w, bar_y + 3));
+  screen.text(right, minimal_font, Point(w - margin - right_w, bar_y + 3));
+  if(!two_lines)
+    screen.text(count, minimal_font, Point((w - text_width(count)) / 2, 2));
 
   std::string title = is_settings_tile(selected) ? "Settings" : is_empty_tile(selected) ? "Welcome" : get_games()[selected].title;
   screen.pen = theme::text;
-  draw_scrolling_text(home_title, title, Rect(margin, bar_y + 3, w - margin * 3 - count_w, 9));
+  draw_scrolling_text(home_title, title, Rect(margin, bar_y + 3, w - margin * 3 - right_w, 9));
 
-  if(!is_settings_tile(selected) && !is_empty_tile(selected)) {
+  if(two_lines && is_game) {
     screen.pen = theme::muted;
     screen.text(fit_text(get_games()[selected].author, 80), minimal_font, Point(margin, bar_y + 11));
     screen.text("Y INFO", minimal_font, Point(w - margin - text_width("Y INFO"), bar_y + 11));
@@ -242,8 +264,9 @@ static void move_to(int index) {
     return;
 
   // the new cover comes in from the side it's on
-  int from = (index > selected ? cover_w : -cover_w) + slide_offset(slide_from, now() - slide_start);
-  slide_from = std::max(-cover_w, std::min(from, cover_w));
+  const int step = tile_step();
+  int from = (index > selected ? step : -step) + slide_offset(slide_from, now() - slide_start);
+  slide_from = std::clamp(from, -step, step);
   slide_start = now();
   selected = index;
 }
@@ -332,6 +355,7 @@ static void update_info(uint32_t pressed) {
 static void render_info() {
   const int w = screen.bounds.w;
   const int text_w = w - margin * 2;
+  const int rows_y = screen.bounds.h - hint_h - 2 - InfoActionCount * row_h;
   auto &game = get_games()[info_game];
 
   draw_background();
@@ -349,12 +373,13 @@ static void render_info() {
   screen.pen = theme::line;
   screen.h_span(Point(margin, 35), text_w);
 
-  // three lines of description, cut when there is more
+  // as much of the description as fits: three lines at 128x128, two longer ones at 160x120
   auto lines = wrap_words(game.description, text_w);
+  const int max_lines = (rows_y - 38) / 9;
   screen.pen = theme::muted;
-  for(int i = 0; i < 3 && i < int(lines.size()); i++) {
+  for(int i = 0; i < max_lines && i < int(lines.size()); i++) {
     auto line = lines[i];
-    if(i == 2 && lines.size() > 3)
+    if(i == max_lines - 1 && int(lines.size()) > max_lines)
       line = fit_text(line + " ...", text_width(line));
     screen.text(line, minimal_font, Point(margin, 38 + i * 9));
   }
@@ -363,7 +388,7 @@ static void render_info() {
   rows[DeleteSave].dim = !has_save_data(info_game);
 
   for(int i = 0; i < InfoActionCount; i++)
-    draw_row(Rect(0, 66 + i * row_h, w, row_h), rows[i], i == info_action);
+    draw_row(Rect(0, rows_y + i * row_h, w, row_h), rows[i], i == info_action);
 
   draw_hints("A SELECT", "B BACK");
 }
@@ -371,7 +396,8 @@ static void render_info() {
 // 32blit
 
 void init() {
-  set_screen_mode(ScreenMode::hires);
+  // exactly 2x on the 2.0" screen. The OLED can't show it and gets 128x128.
+  set_screen_mode(Resolution::r160x120);
   load_games();
   selected = 0;
 }

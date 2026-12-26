@@ -58,6 +58,10 @@ int list_first_row(int selected, int count, int visible) {
   return std::clamp(selected - visible + 1, 0, std::max(0, count - visible));
 }
 
+int list_row_height(int area_h, int rows, int row_h) {
+  return std::min(row_h, area_h / rows);
+}
+
 // rounded a * b / c, for positive values
 static int scale(int a, int b, int c) {
   return (a * b * 2 + c) / (c * 2);

@@ -17,13 +17,32 @@ ChiliChip OS is what runs on the chilichip console when you switch it on. It has
 
 The look follows the small-screens rules of the [chilichip design system](https://github.com/chili-chip/chilichip-brand): a black background, bone text and one red thing per screen, which shows where you are.
 
+The home screen is drawn at 160×120. That fills the 2.0" screen, and every pixel is exactly 2×2.
+
 | Rows | What |
 | --- | --- |
-| 0 to 12 | Status bar: "CHILICHIP" on the left, the battery on the right, and a plug while a computer is connected. Then a 1 px line. |
-| 13 to 108 | The cover, 128×96, drawn 1:1 and not stretched |
+| 0 to 12 | Status bar: "CHILICHIP" on the left, "3/7" in the middle, the battery on the right, and a plug while a computer is connected. Then a 1 px line. |
+| 13 to 108 | The cover, 128×96, drawn 1:1 and not stretched. The covers before and after it show dimmed at the sides. |
 | 109 to 110 | Position bar: a red mark that shows where you are in the row of tiles |
-| 112 to 119 | The title on the left, "3/7" on the right |
-| 120 to 127 | The author on the left, "Y INFO" on the right |
+| 112 to 119 | The title on the left, "Y INFO" on the right |
+
+### On the OLED
+
+The OLED can't show 160×120, so the same screens are drawn at 128×128. The cover has the same size there.
+
+| | 2.0" screen | OLED |
+| --- | --- | --- |
+| Home screen | ![Home at 160×120](../assets/vgc-os-home.png){ width="240" } | ![Home at 128×128](../assets/vgc-os-home-oled.png){ width="192" } |
+| Size | 160×120 | 128×128 |
+| Covers at the sides | yes | no |
+| "3/7" | in the status bar | next to the title |
+| Author | on the info screen | under the title, and on the info screen |
+| Game description | two lines | three shorter lines |
+| List rows | six, 15 px | six, 16 px |
+
+The home screen asks for `Resolution::r160x120` and gets 128×128 when the display refuses it (see [Screen resolutions](../guides/resolutions.md#when-the-device-cant-show-it)). The same `.blit` runs on both.
+
+### Using it
 
 * **Left** and **right** slide to the next cover in 150 ms. **A** plays.
 * A title that doesn't fit is cut with "..". After 1 s it scrolls to its end at 30 px/s, waits 1 s and starts again.
@@ -41,7 +60,7 @@ A game's cover is its `splash` image from `metadata.yml`. Make it 128×96 so it 
 ![Delete game dialog](../assets/vgc-os-dialog.png)
 </div>
 
-**Y** on a game opens its info: title, author and version, three lines of the description, then **Play**, **Delete game** (with its size) and **Delete save data**. "Delete save data" is grey when the game has none. Deleting a game that has saves asks whether to delete them too; **B** keeps them.
+**Y** on a game opens its info: title, author and version, the start of the description, then **Play**, **Delete game** (with its size) and **Delete save data**. "Delete save data" is grey when the game has none. Deleting a game that has saves asks whether to delete them too; **B** keeps them.
 
 Dialogs are a panel with a hard shadow and one cut corner. **A** is always the red button.
 
@@ -69,6 +88,7 @@ The hint line at the bottom says what the buttons do: "< > CHANGE" on rows you c
 
 <div class="gallery" markdown>
 ![Installing a game](../assets/vgc-os-installing.png)
+![The results, with one that failed](../assets/vgc-os-installed.png)
 </div>
 
 Plug the console into a computer while the home screen is showing and a drive named **CHILICHIP** appears (the USB device shows as "ChiliChip Console"). Copy one or more `.blit` files to the top of the drive, then eject it or unplug the cable. The console installs each game with a progress bar, deletes the installed copies from the drive, and returns to the home screen. Files still on the drive at power-on are installed the same way.
@@ -138,7 +158,7 @@ Both the home screen and the loader draw with `launcher-shared/theme.hpp`:
 | Part | Function | Size |
 | --- | --- | --- |
 | Status bar | `draw_status_bar(title)` | 12 px, then a 1 px line |
-| List | `draw_list(title, rows, selected, hint_left, hint_right)` | Six 16 px rows from y = 16, a scroll bar when there are more |
+| List | `draw_list(title, rows, selected, hint_left, hint_right)` | Six rows from y = 16, 16 px each (15 px at 160×120), a scroll bar when there are more |
 | Row | `draw_row(rect, row, selected)` | The selected row is red with a 3 px shade strip, a `>` marker and dark text |
 | Bar | `draw_bar(rect, value, max)` | A 3 px line |
 | Panel | `draw_panel(rect)` | `surface` fill, 1 px line, hard shadow 4 px down and right, 6 px cut corner |
@@ -146,6 +166,8 @@ Both the home screen and the loader draw with `launcher-shared/theme.hpp`:
 | Hint line | `draw_hints(left, right)` | The last 12 px |
 | Scrolling text | `draw_scrolling_text(state, text, rect)` | Cut with "..", then scrolls (see above) |
 
+The parts take their positions from `screen.bounds`, so they work at both sizes. The install screens pick 160×120 or 128×128 the same way as the home screen. The system menu draws over the game at the game's own size.
+
 The colours come from `launcher-shared/chilichip.hpp`, a copy of the design system's generated token file. Copy it again when the tokens change.
 
-The layout maths (text width, cutting, scrolling, list and position bars, the slide) is in `launcher-shared/layout.cpp` and has a host test, `launcher-layout-test`, that runs with `ctest` on desktop builds.
+The layout maths (text width, cutting, scrolling, row height, list and position bars, the slide) is in `launcher-shared/layout.cpp` and has a host test, `launcher-layout-test`, that runs with `ctest` on desktop builds.

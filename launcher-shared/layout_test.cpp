@@ -88,6 +88,14 @@ static void test_list_first_row() {
   EXPECT_EQ(list_first_row(-1, 9, 6), 0);
 }
 
+static void test_list_row_height() {
+  // 128x128: 16 px rows, 160x120: a bit lower so six still fit above the hints
+  EXPECT_EQ(list_row_height(128 - 16 - 12, 6, 16), 16);
+  EXPECT_EQ(list_row_height(120 - 16 - 12, 6, 16), 15);
+  // never taller than asked for
+  EXPECT_EQ(list_row_height(240 - 16 - 12, 6, 16), 16);
+}
+
 static void test_scroll_thumb() {
   // fits: no bar
   EXPECT_EQ(scroll_thumb(0, 6, 6, 96).size, 0);
@@ -150,6 +158,7 @@ int main() {
   test_scroll_offset();
   test_scrolling_text();
   test_list_first_row();
+  test_list_row_height();
   test_scroll_thumb();
   test_position_bar();
   test_slide();
