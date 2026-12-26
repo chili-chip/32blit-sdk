@@ -89,7 +89,7 @@ static std::string item_name(const InstallItem &item) {
 
 // the game being installed, its number, a bar, and a reminder to keep the power on
 static void render_progress() {
-  const int w = screen.bounds.w;
+  const int w = screen.bounds.w, middle = screen.bounds.h / 2;
   auto &item = items[current_item];
 
   auto centre = [w](const std::string &text, int y) {
@@ -97,16 +97,16 @@ static void render_progress() {
   };
 
   screen.pen = theme::text;
-  centre(fit_text(item_name(item), w - margin * 2), 44);
+  centre(fit_text(item_name(item), w - margin * 2), middle - 20);
 
   screen.pen = theme::muted;
-  centre(std::to_string(current_item + 1) + " OF " + std::to_string(items.size()), 56);
+  centre(std::to_string(current_item + 1) + " OF " + std::to_string(items.size()), middle - 8);
 
   int progress = item.state == ItemState::Installing ? item.progress : 0;
-  draw_bar(Rect(16, 72, w - 32, 3), progress, item.total ? item.total : 1);
+  draw_bar(Rect(16, middle + 8, w - 32, 3), progress, item.total ? item.total : 1);
 
   screen.pen = theme::muted;
-  centre("KEEP THE CONSOLE ON", 96);
+  centre("KEEP THE CONSOLE ON", middle + 32);
 }
 
 // each game and how its install went
@@ -192,12 +192,18 @@ static void run_install(std::vector<InstallItem> &&new_items) {
   launch_pre_init();
   disable_user_code();
 
+  // the same size as the home screen: 160x120 on a display that can show it (2.0" TFT)
+  SurfaceTemplate surf{nullptr, resolution_size(Resolution::r160x120), DEFAULT_SCREEN_FORMAT};
+  const bool big = display_mode_supported(ScreenMode::hires, surf);
+
   // nothing has been launched, borrow game RAM for a framebuffer
   if(!screen_fb) {
     extern char __StackTop;
-    set_framebuffer((uint8_t *)&__StackTop, DISPLAY_WIDTH * DISPLAY_HEIGHT * 2, Size(DISPLAY_WIDTH, DISPLAY_HEIGHT));
+    const Size size = big ? surf.bounds : Size(DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    set_framebuffer((uint8_t *)&__StackTop, size.area() * 2, size);
   }
-  ::set_screen_mode(ScreenMode::hires);
+  if(!big || !set_screen_mode_format(ScreenMode::hires, surf))
+    ::set_screen_mode(ScreenMode::hires);
 
   present();
 

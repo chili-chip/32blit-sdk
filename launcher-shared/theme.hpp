@@ -10,6 +10,7 @@
 #include "layout.hpp"
 
 // The console OS look, shared by the home screen (vgc-os) and the loader's system screens.
+// Drawn at 160x120 on the 2.0" screen, where it is exactly 2x, and at 128x128 on the OLED.
 // Black background, bone text, one red thing per screen: the selection.
 // Colours come from chilichip.hpp, a copy of the design system's tokens (chili-chip/chilichip-brand).
 namespace theme {
@@ -35,7 +36,7 @@ namespace theme {
 }
 
 constexpr int status_bar_h = 12; // then a 1 px line
-constexpr int row_h = 16;
+constexpr int row_h = 16;        // 15 in lists at 160x120, so six still fit
 constexpr int list_top = 16;
 constexpr int list_rows = 6;
 constexpr int hint_h = 12;       // the last 12 px
@@ -71,7 +72,7 @@ struct ListRow {
   bool dim = false;    // can't be used now
 };
 
-// one row: 16 px in lists, 14 px in the system menu. The selected row is red with a shade strip,
+// one row: 15 or 16 px in lists, 14 px in the system menu. The selected row is red with a shade strip,
 // a ">" marker and dark text; its label scrolls when it doesn't fit.
 void draw_row(const blit::Rect &r, const ListRow &row, bool selected);
 

@@ -131,7 +131,7 @@ void draw_row(const Rect &r, const ListRow &row, bool selected) {
   if(selected) {
     screen.pen = theme::accent;
     screen.rectangle(r);
-    int strip = r.h >= row_h ? 3 : 2;
+    int strip = r.h >= row_h - 1 ? 3 : 2;
     screen.pen = theme::accent_shade;
     screen.rectangle(Rect(r.x, r.y + r.h - strip, r.w, strip));
     screen.pen = theme::on_accent;
@@ -162,17 +162,18 @@ void draw_list(const char *title, const std::vector<ListRow> &rows, int selected
   const int w = screen.bounds.w;
   const int count = rows.size();
   const int first = list_first_row(selected, count, list_rows);
+  const int item_h = list_row_height(screen.bounds.h - list_top - hint_h, list_rows, row_h);
 
   draw_background();
   draw_status_bar(title);
 
   for(int i = first; i < count && i < first + list_rows; i++)
-    draw_row(Rect(0, list_top + (i - first) * row_h, w, row_h), rows[i], i == selected);
+    draw_row(Rect(0, list_top + (i - first) * item_h, w, item_h), rows[i], i == selected);
 
-  auto thumb = scroll_thumb(first, count, list_rows, list_rows * row_h);
+  auto thumb = scroll_thumb(first, count, list_rows, list_rows * item_h);
   if(thumb.size) {
     screen.pen = theme::line;
-    screen.rectangle(Rect(w - 2, list_top, 2, list_rows * row_h));
+    screen.rectangle(Rect(w - 2, list_top, 2, list_rows * item_h));
     screen.pen = theme::muted;
     screen.rectangle(Rect(w - 2, list_top + thumb.pos, 2, thumb.size));
   }
@@ -223,7 +224,7 @@ int draw_button(Point p, char button, const char *label) {
 
 void draw_dialog(const std::string &title, const std::string &detail, const char *yes_label, const char *no_label) {
   const int sw = screen.bounds.w, sh = screen.bounds.h;
-  const int w = std::min(112, sw - 16), text_w = w - 16;
+  const int w = std::min(144, sw - 16), text_w = w - 16;
   const int max_lines = 3;
 
   // up to three lines of detail, the last one cut when there is more

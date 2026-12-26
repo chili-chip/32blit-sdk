@@ -38,6 +38,9 @@ struct ScrollingText {
 // the first row to show so that the selected one is in view, on the last line when scrolled
 int list_first_row(int selected, int count, int visible);
 
+// the height of a list row: row_h, or less when `rows` of them don't fit in area_h pixels
+int list_row_height(int area_h, int rows, int row_h);
+
 struct Span {
   int pos, size;
 };

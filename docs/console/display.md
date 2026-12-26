@@ -46,7 +46,7 @@ The bigger screen is an [EastRising ER-TFT020-3](https://www.buydisplay.com/2-in
 cmake ... -DPICO_BOARD=chilichip_vgc -DBLIT_DISPLAY_DRIVER=dbi_st7789_scaled
 ```
 
-Games start with a 128×128 framebuffer, so every existing game runs unchanged. A game can also [ask for any size](../guides/resolutions.md) up to 320×240. The `dbi_st7789_scaled` driver scales each frame up and centres it:
+Games start with a 128×128 framebuffer, so every existing game runs unchanged. A game can also [ask for any size](../guides/resolutions.md) up to 320×240, and [chili OS](chilichip-os.md#the-home-screen) uses 160×120 to fill the screen. The `dbi_st7789_scaled` driver scales each frame up and centres it:
 
 | Game mode | On the panel | Scale |
 | --------- | ------------ | ----- |

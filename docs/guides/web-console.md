@@ -83,7 +83,7 @@ And it can call these:
 | `_blit_web_resume()` | Carry on in the OS after the game quit. |
 | `_blit_web_stop()` | Stop the module and its sound, without saving. For sleep. |
 
-The page draws the screen itself, scaled to the 2.0" panel (320 × 240) the same way as the console: a 128 × 128 game fills the height with black bars at the sides. It also sets two SDL environment variables before the module starts:
+The page draws the screen itself, scaled to the 2.0" panel (320 × 240) the same way as the console: the OS is 160 × 120 and fills it, and a 128 × 128 game fills the height with black bars at the sides. It also sets two SDL environment variables before the module starts:
 
 ```js
 ENV.SDL_EMSCRIPTEN_KEYBOARD_ELEMENT = '#no-keyboard'; // SDL must not take the page's keys
