@@ -16,7 +16,7 @@ ProfilerProbe *render_probe;
 void init() {
   set_screen_mode(ScreenMode::hires);
 
-  profiler.set_display_size(128, 128);
+  profiler.set_display_size(screen.bounds.w, screen.bounds.h);
   profiler.set_rows(4);
   profiler.setup_graph_element(Profiler::dmCur, true, true, Pen(0, 255, 0));
   profiler.setup_graph_element(Profiler::dmAvg, true, false, Pen(0, 255, 255));
@@ -146,7 +146,7 @@ public:
 :   Draws the probes over the screen: a header with the graph time and page, then one row per probe with its name, the numbers chosen with `setup_graph_element()`, and bars. Call it at the end of `render()`. `page` starts at 1; `0` draws nothing.
 
 `set_display_size(w, h)`
-:   The overlay's size. The default is 160×120, from the original 32blit, so set it to the screen size (`128, 128` in hires, `64, 64` in lores) in `init()`.
+:   The overlay's size. The default is 160×120, from the original 32blit, so set it to `screen.bounds.w, screen.bounds.h` after `set_screen_mode()`.
 
 `set_rows(rows)`
 :   How many probe rows fit, which sets the row height. Call it after `set_display_size()`.
