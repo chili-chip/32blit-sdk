@@ -41,7 +41,9 @@ jobs:
       run: |
         python3 -m venv .venv
         source .venv/bin/activate
-        python -m pip install -r tools/requirements.txt -r docs/requirements.txt
+        # Only PyPI releases older than 7 days, as Dependabot waits (chili-platform #199).
+        python -m pip install pip==26.3
+        python -m pip install --uploaded-prior-to P7D -r tools/requirements.txt -r docs/requirements.txt
         echo "$VIRTUAL_ENV/bin" >> $GITHUB_PATH
         echo "VIRTUAL_ENV=$VIRTUAL_ENV" >> $GITHUB_ENV
 

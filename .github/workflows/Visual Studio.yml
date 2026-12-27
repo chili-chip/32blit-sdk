@@ -29,7 +29,9 @@ jobs:
       shell: bash
       run: |
         ci/install_sdl_vs.sh
-        python -m pip install -r tools/requirements.txt
+        # Only PyPI releases older than 7 days, as Dependabot waits (chili-platform #199).
+        python -m pip install pip==26.3
+        python -m pip install --uploaded-prior-to P7D -r tools/requirements.txt
 
     - name: Add msbuild to PATH
       uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3.0.0
