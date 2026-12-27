@@ -10,7 +10,7 @@ Games made from the [game template](https://github.com/chili-chip/game-template)
 | --- | ------ |
 | VGC (.blit) | `game.blit`, uploaded as the `game-blit` workflow artifact, and checked to be an RP2350 `.blit` |
 | VGC | a standalone `game.uf2`, uploaded as `game-uf2` |
-| Linux, macOS, Visual Studio | desktop builds |
+| Linux, Visual Studio | desktop builds |
 | Emscripten | a web build, deployed to GitHub Pages on pushes to `main` |
 | STM32 | a build for the original 32blit handheld |
 
