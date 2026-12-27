@@ -4,6 +4,6 @@
 #
 # 32blit-tools (the `32blit` command) pulls in construct, bitstring, Pillow, etc.
 # Keep the minimum in sync with BLIT_MINIMUM_TOOLS_VERSION in 32blit-config.cmake.
-32blit>=0.7.3
+32blit>=0.7.4
 # bitstring 5 removed ConstBitStream, which the 32blit tools still import.
 bitstring<5
