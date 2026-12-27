@@ -103,12 +103,6 @@ jobs:
             cmake-args: -D32BLIT_DIR=$GITHUB_WORKSPACE -DPICO_SDK_PATH=$GITHUB_WORKSPACE/pico-sdk -DPICO_BOARD=chilichip_vgc -DPICO_PLATFORM=rp2350-arm-s -DCMAKE_TOOLCHAIN_FILE=$GITHUB_WORKSPACE/pico2.toolchain -DBLIT_EXECUTABLE_PICO_BLIT=1 -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
             apt-packages: ccache gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib python3-setuptools
 
-          - os: macos-14
-            name: macOS
-            cache-key: macos
-            artifact-suffix: macOS
-            cmake-args: -DCMAKE_OSX_ARCHITECTURES=x86_64\;arm64 -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-
           - os: windows-latest
             name: Visual Studio
             cache-key: windows
@@ -177,14 +171,6 @@ jobs:
       if: runner.os == 'Linux'
       run: |
         sudo apt update && sudo apt install ${{matrix.apt-packages}}
-
-    # macOS deps
-    - name: Install deps
-      if: runner.os == 'macOS'
-      run: |
-        ci/install_sdl_macos.sh
-        brew install ccache
-        echo "CCACHE_DIR=$HOME/.ccache" >> $GITHUB_ENV
 
     # Windows (VS) deps
     - name: Install deps
