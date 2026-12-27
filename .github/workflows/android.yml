@@ -42,7 +42,10 @@ jobs:
           path: game-template
 
       - name: Install the 32blit tools
-        run: pip3 install --user --break-system-packages 32blit "bitstring<5"
+        run: |
+          # Only PyPI releases older than 7 days, as Dependabot waits (chili-platform #199).
+          python3 -m pip install --user --break-system-packages pip==26.3
+          python3 -m pip install --uploaded-prior-to P7D --user --break-system-packages 32blit "bitstring<5"
 
       # One ABI keeps the job short. Games build all three by default.
       - name: Build

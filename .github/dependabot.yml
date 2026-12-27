@@ -15,3 +15,37 @@ updates:
       github-actions:
         patterns:
           - "*"
+  - package-ecosystem: "pip"
+    directory: "/docs"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      docs:
+        patterns:
+          - "*"
+  - package-ecosystem: "pip"
+    directory: "/tools"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      tools:
+        patterns:
+          - "*"
+    ignore:
+      # bitstring 5 removed ConstBitStream, which the 32blit tools still import.
+      - dependency-name: "bitstring"
+        versions: [">=5"]
+  - package-ecosystem: "gradle"
+    directory: "/android"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      android:
+        patterns:
+          - "*"
