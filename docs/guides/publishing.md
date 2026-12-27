@@ -1,6 +1,9 @@
 # Publishing a game
 
-A finished game is a single `.blit` file. Players copy it onto their console's drive, eject, and it installs. This guide covers building releases, versioning, and making sure the file works on players' consoles.
+A finished game is a single `.blit` file. This guide covers building releases, versioning, and making sure the file works on players' consoles. Players can get the file in two ways:
+
+* **From [Chili Platform](https://platform.chilichip.eu).** You upload a build, a reviewer checks it, and players get it in their library. See [Publish on Chili Platform](#publish-on-chili-platform).
+* **Directly from you**, for example from a GitHub release. They copy it onto their console's drive, eject, and it installs.
 
 ## Releases with the template's CI
 
@@ -20,9 +23,62 @@ To release:
 2. Push, and check the workflow is green.
 3. On GitHub, **Releases → Draft a new release**, tag it with the version (for example `v1.1.0`), and publish.
 
-Publishing the release runs the workflow again, which attaches `game.blit` plus a zip and tarball for each platform to the release. Point players at the `.blit`.
+Publishing the release runs the workflow again, which attaches `game.blit` plus a zip and tarball for each platform to the release. Point players at the `.blit`, or let the workflow [upload it to Chili Platform](#upload-a-build) too.
 
 For the web build, enable GitHub Pages for the repository with **Settings → Pages → Source: GitHub Actions**. Set `url` in `metadata.yml` to the page so players can find it.
+
+## Publish on Chili Platform
+
+You need a platform account with a verified email address.
+
+1. Open [C++ games](https://platform.chilichip.eu/sdk-games) and make a game with its title. The number at the end of its address is the game's id.
+2. [Upload a build](#upload-a-build).
+3. Wait for the [review](#review).
+4. Set the approved build live on **testing**, try it on your console, then set it live on **public**. See [Testing, public and rollback](#testing-public-and-rollback).
+
+The first build on public releases the game. After that you can [list it on the marketplace](https://platform.chilichip.eu/help/sell-a-game), free or paid.
+
+### Upload a build
+
+Upload a release build, not a Debug one (see the [checklist](#checklist)). There are three ways, and all of them give the same result:
+
+| From | How |
+| ---- | --- |
+| The website | On the game's page, choose the file, say what changed, and press **Upload build**. |
+| A terminal | `chilichip publish game.blit --game 12 --note "New level"`, with the [chilichip CLI](https://cli.chilichip.eu/publish/) 0.9.0 or newer |
+| GitHub Actions | The game template uploads the `.blit` when you publish a GitHub release. [Set it up](https://github.com/chili-chip/game-template#publish-from-ci) once with a secret and a variable. |
+
+The terminal and CI need an **upload token**. Make one on the game's page under **Upload tokens for CI**. It works for that one game and can't set a build live on public. If it leaks, revoke it there.
+
+The platform refuses a file that isn't built for the ChiliChip console, has no metadata, is damaged, is over 8 MB, or has the category `launcher`. A game keeps up to 20 builds; delete old ones on its page.
+
+### Review
+
+A C++ game is native code, so every build is checked before players can get it, updates included:
+
+1. **An automatic security check** runs the game's first frames in an emulator and looks for things a game should never do, such as writing to flash or to the loader's memory. It starts every six hours. A build that fails can't go live.
+2. **A person** plays the build on a console and approves or rejects it. There is no fixed time for this step.
+
+You get an email with the result and the reviewer's note. If a build is rejected, fix the game and upload a new build: the platform refuses the same file again. A reviewer can also reject a build that is already live, and consoles then stop getting it.
+
+To avoid a rejection, go through the [checklist](#checklist) first.
+
+### Testing, public and rollback
+
+An approved build can go live on two branches:
+
+| Branch | Who gets it | Where you set it |
+| ------ | ----------- | ---------------- |
+| `testing` | you and the testers you add by username | the game's page, or `chilichip set-live 3 --game 12` |
+| `public` | everyone who has the game | only the game's page |
+
+To roll back, set an older approved build live again.
+
+### Builds and versions
+
+The platform numbers your builds 1, 2, 3 and so on. That number is for you and the reviewer. Players see `version` from `metadata.yml`, so change it for every release.
+
+Keep `title` and `author` in `metadata.yml` the same in every build. The console decides by them whether a file updates an installed game, so a build with a new title or author installs as a second game next to the old one.
 
 ## Versions and updates
 
