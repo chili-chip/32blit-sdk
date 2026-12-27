@@ -91,6 +91,8 @@ nav:
   - Home: index.md
   - Getting started:
       - getting-started/index.md
+      - Windows quickstart: getting-started/quickstart-windows.md
+      - macOS quickstart: getting-started/quickstart-macos.md
       - Install the tools: getting-started/install.md
       - Your first game: getting-started/first-game.md
       - Run on your computer: getting-started/build-desktop.md

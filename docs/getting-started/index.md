@@ -7,6 +7,14 @@ This section takes you from nothing to your own game running on the VGC Zero. It
 3. **[Run it on your computer](build-desktop.md).** The desktop build opens a 128×128 window, the same size as the console's screen, so you can work fast and use a normal debugger.
 4. **[Run it on the console](build-console.md).** Build a `.blit` file, copy it onto the console's USB drive, and play it from the home screen.
 
+## In a hurry?
+
+| Your computer | Start here |
+| ------------- | ---------- |
+| Windows | [Windows quickstart](quickstart-windows.md) |
+| macOS | [macOS quickstart](quickstart-macos.md) (not tested on a Mac) |
+| Linux | the four steps above |
+
 ## What you need
 
 * A computer running Linux, macOS or Windows. Linux, or Windows with WSL, is the smoothest route for console builds.
