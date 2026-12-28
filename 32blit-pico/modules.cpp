@@ -4,6 +4,7 @@
 
 #include "hardware/gpio.h"
 #include "hardware/i2c.h"
+#include "pico/time.h"
 
 #include "engine/system.hpp"
 
@@ -25,6 +26,9 @@ void init_modules() {
     hardware_flags |= blit::HW_BRIGHTNESS;
 
 #ifdef UTILITY_MODULE_I2C
+  // the motion sensor needs a moment to start after power on
+  busy_wait_until(from_us_since_boot(20000));
+
   // RV-3028-C7, LSM6DS3TR-C and DRV2605L on the utility module
   if(i2c_found(0x52))
     hardware_flags |= blit::HW_CLOCK;
