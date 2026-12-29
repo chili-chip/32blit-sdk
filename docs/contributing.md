@@ -25,7 +25,7 @@ mkdocs build --strict
 
 | Folder | Contents |
 | ------ | -------- |
-| `docs/getting-started/` | installing, the first game, building for desktop and console |
+| `docs/getting-started/` | installing, quickstarts for Windows and macOS, the first game, building for desktop and console |
 | `docs/tutorials/` | the numbered lessons |
 | `docs/guides/` | assets, metadata, performance, debugging, publishing |
 | `docs/console/` | the VGC Zero and ChiliChip OS |
