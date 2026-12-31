@@ -24,6 +24,7 @@
 #include "installer.hpp"
 #include "led.hpp"
 #include "modules.hpp"
+#include "motion.hpp"
 #include "multiplayer.hpp"
 #include "power.hpp"
 #include "sandbox.hpp"
@@ -452,6 +453,7 @@ int main() {
 
   init_i2c();
   init_modules();
+  init_motion();
 
   init_led();
   init_display();
@@ -500,6 +502,7 @@ int main() {
     update_display(now);
 
     update_input();
+    update_motion(now);
     update_screen_sleep(now);
     check_home_button();
     if(sleep_wanted(now))

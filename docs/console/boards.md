@@ -60,6 +60,21 @@ The radio and the utility module are optional, so the loader looks for them at s
 | `HW_VIBRATION` | vibration motor | DRV2605L answers at `0x5A` |
 | `HW_RADIO` | Wi-Fi and Bluetooth | not set yet: comes with the radio driver ([#64](https://github.com/chili-chip/32blit-sdk/issues/64)) |
 
+### Motion sensor
+
+`32blit-pico/motion.cpp` reads the accelerometer into [`tilt`](../api/input.md#tilt). The gyroscope stays off. The sensor also stops when the console sleeps.
+
+The directions fit the [all-in-one board](https://github.com/chili-chip/chilichip-console-hardware), where the sensor is on the front. On main board v3.0.0 the utility module sits on the back, so left and right, and front and back, come out swapped there.
+
+Check the directions on your computer:
+
+```bash
+cd 32blit-pico
+g++ -std=c++17 -I../32blit -o /tmp/motion_logic_test motion_logic_test.cpp && /tmp/motion_logic_test
+```
+
+### Without the utility module
+
 Without the utility module the I²C bus has no pull-up resistors. The RP2350's own pull-ups keep it high, so the checks just get no answer.
 
 ## Board v1.1.4

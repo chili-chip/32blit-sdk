@@ -26,6 +26,7 @@
 #include "pico/time.h"
 
 #include "display.hpp"
+#include "motion.hpp"
 #include "power.hpp"
 #include "screen_sleep.hpp"
 #include "settings.hpp"
@@ -147,6 +148,7 @@ void sleep_enter() {
   // panel off cleanly before its reset line drops
   set_display_power(false);
   hold_parts_off();
+  motion_off();
 
   watchdog_hw->scratch[phase_scratch] = phase_enter;
   watchdog_reboot(0, 0, 0);

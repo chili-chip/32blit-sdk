@@ -18,7 +18,7 @@ The **ChiliChip VGC Zero** is a handheld console built on the Raspberry Pi RP235
 
 This is main board v3.0.0. Older v1.1.4 boards have MENU and HOME buttons, PWM sound, a status LED and a power switch: see [Boards and pins](boards.md).
 
-There are no drivers yet for the clock, the motion sensor, vibration or the radio, and there is no analog stick, so `tilt` and `joystick` stay at zero on the console.
+The motion sensor drives [`tilt`](../api/input.md#tilt). There are no drivers yet for the clock, vibration or the radio. There is no analog stick, so `joystick` stays at zero.
 
 ## Buttons
 
